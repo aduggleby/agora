@@ -15,13 +15,32 @@ public sealed class ContentTypePolicyTests
     [InlineData("clip.mp4", "video/mp4")]
     [InlineData("song.mp3", "audio/mpeg")]
     [InlineData("report.pdf", "application/pdf")]
-    [InlineData("notes.txt", "text/plain")]
+    [InlineData("notes.txt", "text/plain; charset=utf-8")]
+    [InlineData("server.LOG", "text/plain; charset=utf-8")]
     public void Resolve_AllowlistedTypes_AreInlineWithTheirType(string fileName, string expectedType)
     {
         var plan = ContentTypePolicy.Resolve(fileName);
 
         Assert.Equal(expectedType, plan.ContentType);
         Assert.True(plan.Inline);
+    }
+
+    [Theory]
+    [InlineData("text/plain", "text/plain; charset=utf-8")]
+    [InlineData("text/csv", "text/csv; charset=utf-8")]
+    [InlineData("application/json", "application/json; charset=utf-8")]
+    [InlineData("application/xml", "application/xml; charset=utf-8")]
+    [InlineData("image/svg+xml", "image/svg+xml; charset=utf-8")]
+    [InlineData("application/ld+json", "application/ld+json; charset=utf-8")]
+    [InlineData("text/plain; charset=iso-8859-1", "text/plain; charset=iso-8859-1")]
+    [InlineData("text/plain;charset=UTF-8", "text/plain;charset=UTF-8")]
+    [InlineData("image/png", "image/png")]
+    [InlineData("application/pdf", "application/pdf")]
+    [InlineData("application/octet-stream", "application/octet-stream")]
+    [InlineData("application/zip", "application/zip")]
+    public void WithUtf8Charset_AddsCharsetOnlyToTextWithoutOne(string contentType, string expected)
+    {
+        Assert.Equal(expected, ContentTypePolicy.WithUtf8Charset(contentType));
     }
 
     [Theory]

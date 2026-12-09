@@ -63,6 +63,8 @@ public sealed class DirectLinkPublicPageTests
         await objectStore.PutBytesAsync(htmlKey, "<script>alert(1)</script>"u8.ToArray(), "text/html", CancellationToken.None);
         const string pdfKey = "shares/2026/10/cccccccccccccccccccccccccccccccc/report.pdf";
         await objectStore.PutBytesAsync(pdfKey, "%PDF-1.4"u8.ToArray(), "application/pdf", CancellationToken.None);
+        const string textKey = "shares/2026/10/dddddddddddddddddddddddddddddddd/notes.txt";
+        await objectStore.PutBytesAsync(textKey, System.Text.Encoding.UTF8.GetBytes("Gr\u00fc\u00dfe \u201ezitiert\u201c"), "text/plain", CancellationToken.None);
         var now = DateTime.UtcNow;
         Guid liveId;
         using (var scope = app.Services.CreateScope())
@@ -78,7 +80,8 @@ public sealed class DirectLinkPublicPageTests
                 DirectLink("purgedlk", now.AddMinutes(-1), deletedAtUtc: now.AddMinutes(-5), null),
                 Ordinary("deletedo", deletedAtUtc: now.AddMinutes(-5)),
                 DirectLink("htmllink", now.AddHours(1), deletedAtUtc: null, htmlKey, "report.html"),
-                DirectLink("pdflink1", now.AddHours(1), deletedAtUtc: null, pdfKey, "report.pdf"));
+                DirectLink("pdflink1", now.AddHours(1), deletedAtUtc: null, pdfKey, "report.pdf"),
+                DirectLink("textlink", now.AddHours(1), deletedAtUtc: null, textKey, "notes.txt"));
             await db.SaveChangesAsync();
         }
 
@@ -118,6 +121,13 @@ public sealed class DirectLinkPublicPageTests
         Assert.Equal((int)HttpStatusCode.OK, pdf.Status);
         Assert.Equal("application/pdf", pdf.ContentType);
         Assert.False(pdf.Headers.ContainsKey("Content-Disposition"));
+
+        // A text direct link declares UTF-8: with nosniff, browsers would otherwise garble umlauts and quotes.
+        var text = await GetAsync("textlink");
+        Assert.Equal((int)HttpStatusCode.OK, text.Status);
+        Assert.Equal("text/plain; charset=utf-8", text.ContentType);
+        Assert.Equal("Gr\u00fc\u00dfe \u201ezitiert\u201c", text.Body);
+        Assert.False(text.Headers.ContainsKey("Content-Disposition"));
 
         // HEAD answers with the headers but is not a download.
         var head = await GetAsync("livelink", HttpMethods.Head);

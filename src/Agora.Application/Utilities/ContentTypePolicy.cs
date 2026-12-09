@@ -11,7 +11,7 @@ public static class ContentTypePolicy
 {
     public const string OctetStream = "application/octet-stream";
 
-    /// <summary>How a stored file must be sent back to a browser.</summary>
+    /// <summary>How a stored file must be sent back to a browser. Inline text types carry <c>charset=utf-8</c>.</summary>
     public sealed record ServePlan(string ContentType, bool Inline);
 
     private static readonly Dictionary<string, string> ExtensionMap = new(StringComparer.Ordinal)
@@ -99,8 +99,28 @@ public static class ContentTypePolicy
     {
         var contentType = FromFileName(fileName);
         return InlineSafeTypes.Contains(contentType)
-            ? new ServePlan(contentType, Inline: true)
+            ? new ServePlan(WithUtf8Charset(contentType), Inline: true)
             : new ServePlan(OctetStream, Inline: false);
+    }
+
+    /// <summary>
+    /// Appends <c>; charset=utf-8</c> to textual types (<c>text/*</c>, JSON, XML, SVG) that carry no charset.
+    /// Responses are sent with <c>nosniff</c>, so without an explicit charset browsers decode UTF-8 text as
+    /// windows-1252 and garble umlauts and typographic quotes. Binary types and an existing charset are left alone.
+    /// </summary>
+    public static string WithUtf8Charset(string contentType)
+    {
+        if (contentType.Contains("charset=", StringComparison.OrdinalIgnoreCase))
+        {
+            return contentType;
+        }
+
+        var mediaType = contentType.Split(';', 2)[0].Trim().ToLowerInvariant();
+        var textual = mediaType.StartsWith("text/", StringComparison.Ordinal)
+            || mediaType is "application/json" or "application/xml" or "image/svg+xml"
+            || mediaType.EndsWith("+json", StringComparison.Ordinal)
+            || mediaType.EndsWith("+xml", StringComparison.Ordinal);
+        return textual ? contentType.TrimEnd().TrimEnd(';') + "; charset=utf-8" : contentType;
     }
 
     /// <summary>

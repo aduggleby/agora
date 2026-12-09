@@ -417,6 +417,10 @@ starting with "[Report Only]" (Chrome, Edge) or "Content-Security-Policy: The pa
   and audio (`mp3`, `wav`, `ogg`, `oga`, `m4a`, `aac`, `flac`, `weba`) formats, PDF and plain text (`txt`, `log`)
   are served inline. Everything else, including HTML, SVG and XML, is always served as a download
   (`application/octet-stream`, `Content-Disposition: attachment`).
+- Inline text is sent as `text/plain; charset=utf-8` (`ContentTypePolicy.WithUtf8Charset`, which also covers JSON,
+  XML and SVG should they ever become inline). Because responses carry `nosniff`, a text type without a charset makes
+  browsers decode the bytes as windows-1252 and garble umlauts and typographic quotes. Text files in another encoding
+  are therefore shown as UTF-8; downloading them keeps the original bytes.
 - Every response carrying user content (files, archives, backgrounds, previews, thumbnails, link-preview images) is
   sent with `X-Content-Type-Options: nosniff` and `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox`
   (inline PDFs are exempt from the CSP so the browser's PDF viewer can render them).
