@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-09
+
+### Fixed
+- Text files opened in the browser (direct links, file previews) are sent as `text/plain; charset=utf-8`, so UTF-8 text with umlauts or typographic quotes no longer renders garbled.
+
 ## [0.13.0] - 2026-11-20
 
 ### Added
