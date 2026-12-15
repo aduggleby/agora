@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-15
+
 ### Changed
 - Direct links accept many more file types. Markdown, CSV, TSV, JSON, YAML, TOML, XML, iCalendar, vCard and code/config files open in the browser as `text/plain; charset=utf-8` (also when opened from a share page), so an AI assistant given the link can read them. HTML, office documents (`.docx`, `.xlsx`, `.pptx`, legacy Office, OpenDocument, `.rtf`, `.epub`) and archives (`.zip`, `.7z`, `.rar`, `.tar`, `.gz`, `.tgz`, `.bz2`, `.xz`) can be direct links that download the file. The new-share page offers the direct-link button for the same types.
 - MCP `read_share_file` returns these text formats as text instead of base64.
