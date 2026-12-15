@@ -4,8 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.14.1] - 2026-12-15
+
 ### Fixed
-- Share page preview images render every text format that opens as plain text (for example `.py`, `.toml`, `.js`) as a text snippet instead of "preview unavailable". Preview detection now uses the serving policy (`ContentTypePolicy.IsPlainText`) instead of three separate extension lists; new uploads of `.css`/`.js` get the render type `text`.
+- Share page preview images render every text format that opens as plain text (for example `.py`, `.toml`, `.js`) as a text snippet instead of "preview unavailable". Preview detection now uses the serving policy (`ContentTypePolicy.IsPlainText`) instead of three separate extension lists; new uploads of `.css`/`.js` get the render type `text`. Shares older than five minutes generate the new previews after one click on "Retry generation".
 
 ## [0.14.0] - 2026-12-15
 
