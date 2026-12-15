@@ -446,8 +446,8 @@ public sealed class SharePreviewJobService(
             return true;
         }
 
-        var extension = (Path.GetExtension(file.OriginalFilename) ?? string.Empty).Trim().ToLowerInvariant();
-        return extension is ".pdf" or ".txt" or ".md" or ".csv" or ".json" or ".xml" or ".yaml" or ".yml" or ".log";
+        return ContentTypePolicy.FromFileName(file.OriginalFilename) == "application/pdf"
+            || ContentTypePolicy.IsPlainText(file.OriginalFilename);
     }
 
 }

@@ -102,6 +102,19 @@ public sealed class ContentTypePolicyTests
         Assert.Equal("application/octet-stream", ContentTypePolicy.Resolve(fileName).ContentType);
     }
 
+    [Theory]
+    [InlineData("notes.txt", true)]
+    [InlineData("script.py", true)]
+    [InlineData("config.TOML", true)]
+    [InlineData("report.pdf", false)]
+    [InlineData("page.html", false)]
+    [InlineData("logo.svg", false)]
+    [InlineData("stream.ts", false)]
+    public void IsPlainText_MatchesTheTextServingRule(string fileName, bool expected)
+    {
+        Assert.Equal(expected, ContentTypePolicy.IsPlainText(fileName));
+    }
+
     [Fact]
     public void FromFileName_IgnoresAnyDeclaredType_ExtensionWins()
     {

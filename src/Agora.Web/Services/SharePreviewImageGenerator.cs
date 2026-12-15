@@ -401,8 +401,7 @@ public sealed class SharePreviewImageGenerator
 
     private static bool LooksLikeTextFile(string fileName)
     {
-        var ext = (IOPath.GetExtension(fileName) ?? string.Empty).Trim().ToLowerInvariant();
-        return ext is ".txt" or ".md" or ".csv" or ".json" or ".xml" or ".yaml" or ".yml" or ".log";
+        return ContentTypePolicy.IsPlainText(fileName);
     }
 
     private static async Task<string> ReadTextSnippetAsync(string absolutePath, CancellationToken ct)

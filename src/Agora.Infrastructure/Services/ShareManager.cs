@@ -2756,14 +2756,16 @@ public sealed partial class ShareManager(
             return "pdf";
         }
 
+        if (ContentTypePolicy.IsPlainText(fileName))
+        {
+            return "text";
+        }
+
         var extension = (Path.GetExtension(fileName) ?? string.Empty).Trim().ToLowerInvariant();
         return extension switch
         {
             ".svg" => "svg",
-            ".txt" or ".md" or ".csv" or ".json" => "text",
             ".html" or ".htm" => "html",
-            ".css" => "css",
-            ".js" => "js",
             _ => "binary"
         };
     }

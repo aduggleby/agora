@@ -163,6 +163,10 @@ public static class ContentTypePolicy
     public static bool AllowsDirectLink(string? fileName) =>
         Resolve(fileName).Inline || DownloadOnlyDirectLinkExtensions.Contains(NormalizeExtension(fileName));
 
+    /// <summary>True when the file is opened as plain text (<c>.txt</c>, <c>.log</c> and the plain-text formats); previews render it as text.</summary>
+    public static bool IsPlainText(string? fileName) =>
+        Resolve(fileName).ContentType.StartsWith("text/plain", StringComparison.Ordinal);
+
     /// <summary>True when the extension denotes a raster image that may be rendered inline (SVG excluded).</summary>
     public static bool IsRasterImage(string? fileName)
     {

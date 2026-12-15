@@ -331,6 +331,21 @@ public sealed class SharePreviewImageGeneratorTests : IDisposable
         Assert.Equal(await generator.GenerateUnavailablePreviewAsync(Ct), preview);
     }
 
+    [Theory]
+    [InlineData("script.py")]
+    [InlineData("config.toml")]
+    [InlineData("notes.md")]
+    public async Task Plain_text_formats_get_a_text_preview_even_when_stored_as_binary(string name)
+    {
+        var path = await WriteAsync(name, Encoding.UTF8.GetBytes("print('hello')\n"));
+        var generator = CreateGenerator(new AgoraPreviewOptions());
+        var file = new ShareFile { Id = Guid.NewGuid(), OriginalFilename = name, StoredRelativePath = "shares/x/" + name, RenderType = "binary" };
+
+        var preview = await generator.GenerateForFileAsync(file, path, Ct);
+
+        Assert.NotEqual(await generator.GenerateUnavailablePreviewAsync(Ct), preview);
+    }
+
     private static SharePreviewImageGenerator CreateGenerator(AgoraPreviewOptions previews) =>
         new(Options.Create(new AgoraOptions { Previews = previews }));
 
