@@ -88,7 +88,7 @@ public sealed class SharePreviewImageGenerator
             }
         }
 
-        if (renderType == "text" || LooksLikeTextFile(file.OriginalFilename))
+        if (renderType == "text" || ContentTypePolicy.IsPlainText(file.OriginalFilename))
         {
             var snippet = await ReadTextSnippetAsync(absolutePath, ct);
             return RenderTextPreview(snippet);
@@ -397,11 +397,6 @@ public sealed class SharePreviewImageGenerator
         using var data = image.Encode(SKEncodedImageFormat.Jpeg, quality)
             ?? throw new InvalidOperationException("JPEG encoding failed.");
         return data.ToArray();
-    }
-
-    private static bool LooksLikeTextFile(string fileName)
-    {
-        return ContentTypePolicy.IsPlainText(fileName);
     }
 
     private static async Task<string> ReadTextSnippetAsync(string absolutePath, CancellationToken ct)

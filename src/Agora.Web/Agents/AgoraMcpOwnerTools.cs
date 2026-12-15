@@ -182,8 +182,7 @@ public sealed class AgoraMcpOwnerTools(IHttpContextAccessor accessor, AgentShare
             blocks.Add(new TextContentBlock { Text = untrusted });
         }
 
-        if ((IsTextType(contentType) || ContentTypePolicy.Resolve(file.FileName).ContentType.StartsWith("text/plain", StringComparison.Ordinal))
-            && TryDecodeUtf8(bytes) is { } text)
+        if ((IsTextType(contentType) || ContentTypePolicy.IsPlainText(file.FileName)) && TryDecodeUtf8(bytes) is { } text)
         {
             blocks.Add(new TextContentBlock { Text = text });
         }
