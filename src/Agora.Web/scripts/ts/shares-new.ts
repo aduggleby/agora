@@ -277,7 +277,7 @@ type SavedShareOptionsState = {
     if (uploadedIds.size > 1) return 'A direct link can hold only one file; remove the others or create a share link.';
     const [onlyId] = Array.from(uploadedIds);
     const state = uploads.get(onlyId);
-    if (!state || !state.directLinkEligible) return 'This file type can only be downloaded, not opened directly; create a share link instead.';
+    if (!state || !state.directLinkEligible) return 'This file type cannot be a direct link; create a share link instead.';
     return '';
   };
 

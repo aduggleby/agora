@@ -397,8 +397,8 @@ public static class UploadStagingEndpoints
             uploadId = Staged!.UploadId,
             fileName = Staged.OriginalFileName,
             sizeBytes = Staged.OriginalSizeBytes,
-            // Whether a temporary direct link may serve this file inline; the browser never duplicates the allowlist.
-            directLinkEligible = ContentTypePolicy.Resolve(Staged.OriginalFileName).Inline
+            // Whether this file may be a temporary direct link; the browser never duplicates the allowlist.
+            directLinkEligible = ContentTypePolicy.AllowsDirectLink(Staged.OriginalFileName)
         });
     }
 

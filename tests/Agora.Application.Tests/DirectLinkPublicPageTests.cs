@@ -65,6 +65,10 @@ public sealed class DirectLinkPublicPageTests
         await objectStore.PutBytesAsync(pdfKey, "%PDF-1.4"u8.ToArray(), "application/pdf", CancellationToken.None);
         const string textKey = "shares/2026/10/dddddddddddddddddddddddddddddddd/notes.txt";
         await objectStore.PutBytesAsync(textKey, System.Text.Encoding.UTF8.GetBytes("Gr\u00fc\u00dfe \u201ezitiert\u201c"), "text/plain", CancellationToken.None);
+        const string markdownKey = "shares/2026/10/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/report.md";
+        await objectStore.PutBytesAsync(markdownKey, "# Report <script>alert(1)</script>"u8.ToArray(), "text/markdown", CancellationToken.None);
+        const string docxKey = "shares/2026/10/ffffffffffffffffffffffffffffffff/report.docx";
+        await objectStore.PutBytesAsync(docxKey, "PK-docx"u8.ToArray(), "application/octet-stream", CancellationToken.None);
         var now = DateTime.UtcNow;
         Guid liveId;
         using (var scope = app.Services.CreateScope())
@@ -81,7 +85,9 @@ public sealed class DirectLinkPublicPageTests
                 Ordinary("deletedo", deletedAtUtc: now.AddMinutes(-5)),
                 DirectLink("htmllink", now.AddHours(1), deletedAtUtc: null, htmlKey, "report.html"),
                 DirectLink("pdflink1", now.AddHours(1), deletedAtUtc: null, pdfKey, "report.pdf"),
-                DirectLink("textlink", now.AddHours(1), deletedAtUtc: null, textKey, "notes.txt"));
+                DirectLink("textlink", now.AddHours(1), deletedAtUtc: null, textKey, "notes.txt"),
+                DirectLink("mdlink01", now.AddHours(1), deletedAtUtc: null, markdownKey, "report.md"),
+                DirectLink("docxlink", now.AddHours(1), deletedAtUtc: null, docxKey, "report.docx"));
             await db.SaveChangesAsync();
         }
 
@@ -128,6 +134,21 @@ public sealed class DirectLinkPublicPageTests
         Assert.Equal("text/plain; charset=utf-8", text.ContentType);
         Assert.Equal("Gr\u00fc\u00dfe \u201ezitiert\u201c", text.Body);
         Assert.False(text.Headers.ContainsKey("Content-Disposition"));
+
+        // A Markdown direct link opens as sandboxed plain text, so assistants can read it and nothing renders.
+        var markdown = await GetAsync("mdlink01");
+        Assert.Equal((int)HttpStatusCode.OK, markdown.Status);
+        Assert.Equal("text/plain; charset=utf-8", markdown.ContentType);
+        Assert.Equal("# Report <script>alert(1)</script>", markdown.Body);
+        Assert.False(markdown.Headers.ContainsKey("Content-Disposition"));
+        Assert.Equal(Agora.Web.Endpoints.ObjectResults.UserContentCsp, markdown.Headers["Content-Security-Policy"].ToString());
+
+        // An office document direct link downloads, like HTML.
+        var docx = await GetAsync("docxlink");
+        Assert.Equal((int)HttpStatusCode.OK, docx.Status);
+        Assert.Equal("application/octet-stream", docx.ContentType);
+        Assert.StartsWith("attachment", docx.Headers.ContentDisposition.ToString());
+        Assert.Contains("report.docx", docx.Headers.ContentDisposition.ToString());
 
         // HEAD answers with the headers but is not a download.
         var head = await GetAsync("livelink", HttpMethods.Head);

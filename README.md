@@ -16,9 +16,8 @@ with one data volume, a SQL Server or PostgreSQL database, and optionally an S3-
 - Password-protected archives: the zip is encrypted at rest and decrypted only for a correct password; until the
   password is entered the share page shows only a generic password card (no name, size, title or background)
 - Public upload links (`/u/{code}`): anyone can send files to your account without signing in, with server-side quotas
-- Temporary direct links: one image, video, audio file, PDF or text file served raw at `/s/{token}` for 30 minutes
-  to 7 days, for chats, forums or `<img src>`; AI agents also create them for a single HTML file, which the link
-  downloads instead of rendering
+- Temporary direct links: one file (image, video, audio, PDF, text, Markdown or code opened in the browser; HTML, office documents and archives downloaded) served raw at `/s/{token}` for 30 minutes
+  to 7 days, for chats, forums or `<img src>`; agents share every file this way (one link per file)
 - Connected apps: a macOS capture app signs in through the browser and uploads annotated screenshots as direct links
   ([API](docs/api/v1.md))
 - Dashboard with a compact "Share files" bar and one card with two tabs: "My shares" (expired shares grouped below
@@ -414,8 +413,10 @@ starting with "[Report Only]" (Chrome, Edge) or "Content-Security-Policy: The pa
 - The content type of every uploaded file is derived from its file extension; the type declared by the uploading
   browser is ignored.
 - Only raster images (`png`, `jpg`, `gif`, `webp`, `avif`, `bmp`), common video (`mp4`, `m4v`, `webm`, `mov`, `ogv`)
-  and audio (`mp3`, `wav`, `ogg`, `oga`, `m4a`, `aac`, `flac`, `weba`) formats, PDF and plain text (`txt`, `log`)
-  are served inline. Everything else, including HTML, SVG and XML, is always served as a download
+  and audio (`mp3`, `wav`, `ogg`, `oga`, `m4a`, `aac`, `flac`, `weba`) formats, PDF and text are served inline.
+  Text means `txt`, `log` and the text formats in `ContentTypePolicy.PlainTextExtensions` (Markdown, CSV, JSON, YAML,
+  XML, iCalendar, code and config files): these are always sent as `text/plain`, never as their own type, so a browser
+  only shows the characters. Everything else, including HTML, SVG and XHTML, is always served as a download
   (`application/octet-stream`, `Content-Disposition: attachment`).
 - Inline text is sent as `text/plain; charset=utf-8` (`ContentTypePolicy.WithUtf8Charset`, which also covers JSON,
   XML and SVG should they ever become inline). Because responses carry `nosniff`, a text type without a charset makes
@@ -658,10 +659,10 @@ of a share link. The link uses the normal `/s/{token}` format, but opening it re
 an image, a PDF as a PDF) with the usual user-content headers (`nosniff`, sandbox CSP), so it can be pasted into chats,
 forums or an `<img src>`.
 
-- Eligible files on the new-share page are the ones the content policy serves inline: raster images, common video and
-  audio, PDF and plain text. Other types keep the button disabled with the reason as a tooltip. The server additionally
-  accepts a single HTML file (used by the agent API, `docs/api/agents.md`): that link always downloads the file as an
-  attachment and never renders it.
+- Eligible files: the ones the content policy serves inline (raster images, common video and audio, PDF, and text:
+  `.txt`, `.md`, `.csv`, `.json`, `.yaml`, `.xml`, code and config files, all served as `text/plain; charset=utf-8`),
+  plus HTML, office documents and archives, which the link always downloads as an attachment and never renders. Other
+  types (SVG, XHTML, unknown extensions) keep the button disabled with the reason as a tooltip.
 - Durations are fixed: 30 minutes, 6 hours, 1 day (default) or 7 days; the last choice is remembered in the browser.
 - No archive is built and no notification email is ever sent; every view (GET) counts as a download in "My shares"; HEAD requests do not.
 - After the chosen duration the link answers `410 Gone` (the expired page for browsers, the same status for embeds)

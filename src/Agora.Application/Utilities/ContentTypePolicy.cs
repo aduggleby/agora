@@ -82,6 +82,33 @@ public static class ContentTypePolicy
         "text/plain"
     };
 
+    /// <summary>
+    /// Text formats opened in the browser as <c>text/plain; charset=utf-8</c> instead of their own type, so they are
+    /// readable (also by AI assistants fetching a direct link) but never rendered or run: with <c>nosniff</c> and the
+    /// sandbox CSP a browser only shows the characters. SVG, XHTML and HTML are deliberately absent, and so is
+    /// <c>.ts</c>, which is also MPEG transport-stream video.
+    /// </summary>
+    private static readonly HashSet<string> PlainTextExtensions = new(StringComparer.Ordinal)
+    {
+        // text data
+        ".md", ".markdown", ".csv", ".tsv", ".json", ".jsonl", ".yaml", ".yml", ".toml", ".xml", ".ics", ".vcf",
+        // code and configuration
+        ".js", ".mjs", ".cjs", ".tsx", ".jsx", ".css", ".scss", ".py", ".cs", ".csproj", ".java", ".kt", ".go",
+        ".rs", ".rb", ".php", ".swift", ".c", ".h", ".cpp", ".hpp", ".sh", ".bash", ".ps1", ".sql", ".diff", ".patch",
+        ".ini", ".conf", ".cfg", ".env", ".properties", ".gradle", ".tf", ".graphql", ".proto"
+    };
+
+    /// <summary>
+    /// Types a direct link may hold although they are never served inline: the link downloads the file as an
+    /// <c>application/octet-stream</c> attachment (HTML, office documents, archives).
+    /// </summary>
+    private static readonly HashSet<string> DownloadOnlyDirectLinkExtensions = new(StringComparer.Ordinal)
+    {
+        ".html", ".htm",
+        ".docx", ".xlsx", ".pptx", ".doc", ".xls", ".ppt", ".odt", ".ods", ".odp", ".rtf", ".epub",
+        ".zip", ".7z", ".rar", ".tar", ".gz", ".tgz", ".bz2", ".xz"
+    };
+
     /// <summary>Content type derived from the extension of <paramref name="fileName"/>; unknown extensions map to <see cref="OctetStream"/>.</summary>
     public static string FromFileName(string? fileName)
     {
@@ -97,6 +124,11 @@ public static class ContentTypePolicy
     /// </summary>
     public static ServePlan Resolve(string? fileName)
     {
+        if (PlainTextExtensions.Contains(NormalizeExtension(fileName)))
+        {
+            return new ServePlan("text/plain; charset=utf-8", Inline: true);
+        }
+
         var contentType = FromFileName(fileName);
         return InlineSafeTypes.Contains(contentType)
             ? new ServePlan(WithUtf8Charset(contentType), Inline: true)
@@ -124,12 +156,12 @@ public static class ContentTypePolicy
     }
 
     /// <summary>
-    /// True when the file may be a temporary direct link: every inline-safe type (opened in the browser) plus HTML,
-    /// which <see cref="Resolve"/> still serves as an <c>application/octet-stream</c> attachment, so the link
-    /// downloads the file and never renders it in the site origin.
+    /// True when the file may be a temporary direct link: every type served inline (opened in the browser, text as
+    /// plain text) plus the download-only types (HTML, office documents, archives), which <see cref="Resolve"/> still
+    /// serves as an <c>application/octet-stream</c> attachment, so the link downloads them and never renders them.
     /// </summary>
     public static bool AllowsDirectLink(string? fileName) =>
-        Resolve(fileName).Inline || FromFileName(fileName) == "text/html";
+        Resolve(fileName).Inline || DownloadOnlyDirectLinkExtensions.Contains(NormalizeExtension(fileName));
 
     /// <summary>True when the extension denotes a raster image that may be rendered inline (SVG excluded).</summary>
     public static bool IsRasterImage(string? fileName)

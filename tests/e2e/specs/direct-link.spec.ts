@@ -333,7 +333,7 @@ test('the direct link button explains why it is disabled', async ({ page, reques
   const files = await createTempFiles(testInfo.outputPath('files'), [
     { name: 'one.txt', content: 'one' },
     { name: 'two.txt', content: 'two' },
-    { name: 'page.html', content: '<html></html>' }
+    { name: 'logo.svg', content: '<svg xmlns="http://www.w3.org/2000/svg"/>' }
   ]);
   const directButton = page.locator('[data-direct-link]');
 
@@ -348,7 +348,7 @@ test('the direct link button explains why it is disabled', async ({ page, reques
   await page.setInputFiles('[data-file-input]', [files[2]]);
   await expect(page.locator('[data-upload-list] li')).toHaveCount(1);
   await expect(directButton).toBeDisabled();
-  await expect(directButton).toHaveAttribute('title', /only be downloaded/);
+  await expect(directButton).toHaveAttribute('title', /cannot be a direct link/);
 
   // Server-rendered rows carry the same flag when the draft is reopened.
   const draftShareId = (await page.getAttribute('[data-draft-share-id]', 'value')) || '';
@@ -356,5 +356,5 @@ test('the direct link button explains why it is disabled', async ({ page, reques
   await page.goto(`/shares/new?draftShareId=${encodeURIComponent(draftShareId)}`);
   await expect(page.locator('[data-upload-list] li[data-direct-link-eligible="false"]')).toHaveCount(1);
   await expect(directButton).toBeDisabled();
-  await expect(directButton).toHaveAttribute('title', /only be downloaded/);
+  await expect(directButton).toHaveAttribute('title', /cannot be a direct link/);
 });

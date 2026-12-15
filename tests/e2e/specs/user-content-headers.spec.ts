@@ -123,7 +123,7 @@ test('uploaded files are served by extension with nosniff and CSP', async ({ pag
   const byName = new Map(entries.map((entry) => [entry.originalFilename, entry]));
   expect([...byName.keys()].sort()).toEqual(['doc.pdf', 'evil.html', 'evil.svg', 'noextension', 'page.xml']);
 
-  for (const name of ['evil.html', 'evil.svg', 'page.xml', 'noextension']) {
+  for (const name of ['evil.html', 'evil.svg', 'noextension']) {
     const entry = byName.get(name)!;
     const response = await page.request.get(entry.url);
     expect(response.status(), name).toBe(200);
@@ -137,6 +137,14 @@ test('uploaded files are served by extension with nosniff and CSP', async ({ pag
     // no-cache,no-store; anonymous visitors get private, no-store).
     expect(headers['cache-control'], name).toContain('no-store');
   }
+  // Text formats such as XML open as sandboxed plain text: readable, never parsed or rendered.
+  const xml = await page.request.get(byName.get('page.xml')!.url);
+  expect(xml.status()).toBe(200);
+  expect(xml.headers()['content-type']).toBe('text/plain; charset=utf-8');
+  expect(xml.headers()['content-disposition'] || '').not.toContain('attachment');
+  expect(xml.headers()['x-content-type-options']).toBe('nosniff');
+  expect(xml.headers()['content-security-policy']).toBe(FULL_CSP);
+
   // The declared text/html never reached storage either.
   expect(byName.get('noextension')!.detectedContentType).toBe('application/octet-stream');
   expect(byName.get('evil.html')!.detectedContentType).toBe('text/html');

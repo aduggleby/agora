@@ -17,6 +17,14 @@ public sealed class ContentTypePolicyTests
     [InlineData("report.pdf", "application/pdf")]
     [InlineData("notes.txt", "text/plain; charset=utf-8")]
     [InlineData("server.LOG", "text/plain; charset=utf-8")]
+    [InlineData("report.md", "text/plain; charset=utf-8")]
+    [InlineData("REPORT.MD", "text/plain; charset=utf-8")]
+    [InlineData("data.csv", "text/plain; charset=utf-8")]
+    [InlineData("data.json", "text/plain; charset=utf-8")]
+    [InlineData("feed.xml", "text/plain; charset=utf-8")]
+    [InlineData("app.js", "text/plain; charset=utf-8")]
+    [InlineData("style.css", "text/plain; charset=utf-8")]
+    [InlineData("setup.py", "text/plain; charset=utf-8")]
     public void Resolve_AllowlistedTypes_AreInlineWithTheirType(string fileName, string expectedType)
     {
         var plan = ContentTypePolicy.Resolve(fileName);
@@ -48,9 +56,8 @@ public sealed class ContentTypePolicyTests
     [InlineData("page.htm")]
     [InlineData("logo.svg")]
     [InlineData("doc.xhtml")]
-    [InlineData("data.xml")]
-    [InlineData("app.js")]
-    [InlineData("style.css")]
+    [InlineData("report.docx")]
+    [InlineData("archive.zip")]
     [InlineData("unknown.xyz")]
     [InlineData("noextension")]
     [InlineData("")]
@@ -70,16 +77,29 @@ public sealed class ContentTypePolicyTests
     [InlineData("PAGE.HTM", true)]
     [InlineData("logo.svg", false)]
     [InlineData("doc.xhtml", false)]
-    [InlineData("data.zip", false)]
+    [InlineData("report.md", true)]
+    [InlineData("data.csv", true)]
+    [InlineData("report.docx", true)]
+    [InlineData("sheet.XLSX", true)]
+    [InlineData("data.zip", true)]
+    [InlineData("backup.tar.gz", true)]
+    [InlineData("unknown.xyz", false)]
+    [InlineData("stream.ts", false)]
     [InlineData("noextension", false)]
-    public void AllowsDirectLink_InlineSafeTypesAndHtml(string fileName, bool expected)
+    public void AllowsDirectLink_InlineTypesAndDownloadOnlyTypes(string fileName, bool expected)
     {
         Assert.Equal(expected, ContentTypePolicy.AllowsDirectLink(fileName));
-        // HTML stays a download even as a direct link: it is never served inline.
-        if (fileName.EndsWith("htm", StringComparison.OrdinalIgnoreCase) || fileName.EndsWith("html", StringComparison.OrdinalIgnoreCase))
-        {
-            Assert.False(ContentTypePolicy.Resolve(fileName).Inline);
-        }
+    }
+
+    [Theory]
+    [InlineData("page.html")]
+    [InlineData("report.docx")]
+    [InlineData("data.zip")]
+    public void DownloadOnlyDirectLinkTypes_AreNeverInline(string fileName)
+    {
+        Assert.True(ContentTypePolicy.AllowsDirectLink(fileName));
+        Assert.False(ContentTypePolicy.Resolve(fileName).Inline);
+        Assert.Equal("application/octet-stream", ContentTypePolicy.Resolve(fileName).ContentType);
     }
 
     [Fact]

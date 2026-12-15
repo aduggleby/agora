@@ -54,7 +54,7 @@ public class NewModel(AuthService authService, ShareManager manager, IOptions<Ag
 
         DraftTemplate = await manager.GetDraftTemplateAsync(userId, DraftShareId, ct);
         StagedUploads = (await manager.ListStagedUploadsForDraftAsync(userId, DraftShareId, ct))
-            .Select(x => new StagedUploadRow(x.UploadId, x.OriginalFileName, x.OriginalSizeBytes, ContentTypePolicy.Resolve(x.OriginalFileName).Inline))
+            .Select(x => new StagedUploadRow(x.UploadId, x.OriginalFileName, x.OriginalSizeBytes, ContentTypePolicy.AllowsDirectLink(x.OriginalFileName)))
             .ToList();
         TemplateModeForDraft = string.Equals(DraftTemplate.TemplateMode, "per_upload", StringComparison.OrdinalIgnoreCase)
             ? "per_upload"

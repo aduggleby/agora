@@ -504,7 +504,7 @@ public sealed partial class ShareManager(
     /// <summary>
     /// The single share file of a draft, for a direct link: the draft must hold exactly one staged share file, it
     /// must be the one the client named, and its extension must be one the content policy allows as a direct link
-    /// (<see cref="ContentTypePolicy.AllowsDirectLink"/>: inline-safe types, plus HTML served as a download).
+    /// (<see cref="ContentTypePolicy.AllowsDirectLink"/>: inline types, plus HTML, office documents and archives served as a download).
     /// </summary>
     public async Task<StagedUploadFile> ResolveDirectLinkUploadAsync(Guid ownerUserId, string draftShareId, string uploadId, CancellationToken cancellationToken)
     {

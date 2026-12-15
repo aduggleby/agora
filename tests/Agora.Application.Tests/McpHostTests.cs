@@ -375,13 +375,13 @@ public sealed class McpHostTests
         var expiryOnly = await client.CallToolAsync("create_share", Args(("files", Inline(("a.pdf", "x"))), ("direct_link_expiry", "1d")));
         var badExpiry = await client.CallToolAsync("create_share", Args(("files", Inline(("a.pdf", "x"))), ("direct_link", true), ("direct_link_expiry", "30d")));
         var twoFiles = await client.CallToolAsync("create_share", Args(("files", Inline(("a.pdf", "x"), ("b.pdf", "y"))), ("direct_link", true)));
-        var zip = await client.CallToolAsync("create_share", Args(("files", Inline(("a.zip", "x"))), ("direct_link", true)));
+        var svg = await client.CallToolAsync("create_share", Args(("files", Inline(("a.svg", "<svg/>"))), ("direct_link", true)));
 
         Assert.Equal("Refused (400): directLink cannot be combined with message; leave it out or create a share link instead.", Text(withMessage));
         Assert.Equal("Refused (400): directLinkExpiry needs directLink: true.", Text(expiryOnly));
         Assert.Equal("Refused (400): directLinkExpiry must be 30m, 6h, 1d or 7d.", Text(badExpiry));
         Assert.Equal("Refused (400): A direct link can hold only one file; create a share link instead.", Text(twoFiles));
-        Assert.Equal("Refused (400): This file type cannot be a direct link; create a share link instead.", Text(zip));
+        Assert.Equal("Refused (400): This file type cannot be a direct link; create a share link instead.", Text(svg));
         Assert.Empty(await host.SharesAsync());
         // The draft the refused inline call opened is removed again.
         var drafts = Path.Combine(host.StorageRoot, "uploads", "drafts");
