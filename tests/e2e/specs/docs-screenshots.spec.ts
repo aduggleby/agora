@@ -368,7 +368,7 @@ function guessContentType(fileName: string): string {
   return 'application/octet-stream';
 }
 
-test('remake docs screenshots', async ({ page, request }) => {
+test('remake docs screenshots', async ({ page, request }, testInfo) => {
   test.setTimeout(10 * 60 * 1000);
   await page.setViewportSize({ width: 1000, height: 1000 });
 
@@ -377,7 +377,12 @@ test('remake docs screenshots', async ({ page, request }) => {
 
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'agora-doc-shots-'));
   const thisDir = path.dirname(fileURLToPath(import.meta.url));
-  const docsRoot = path.resolve(thisDir, '../../..', 'docs', 'screenshots');
+  // Ordinary runs exercise the flows but write into the test output; only AGORA_UPDATE_DOCS_SCREENSHOTS=1
+  // replaces the committed README screenshots (otherwise every e2e run leaves them modified).
+  const docsRoot = process.env.AGORA_UPDATE_DOCS_SCREENSHOTS === '1'
+    ? path.resolve(thisDir, '../../..', 'docs', 'screenshots')
+    : testInfo.outputPath('screenshots');
+  await fs.mkdir(docsRoot, { recursive: true });
 
   const imageSamples = await loadImageSamples(tempRoot, 6);
   const images = imageSamples.files;
